@@ -39,28 +39,6 @@ canvas {
     pointer-events: none;
 }
 
-/* زر التحكم بالموسيقى */
-.audio-btn {
-    position: fixed;
-    top: 16px;
-    right: 16px;
-    z-index: 6;
-    background: rgba(255, 215, 225, 0.08);
-    color: #f7cad4;
-    border: 1px solid rgba(255, 175, 195, 0.25);
-    border-radius: 999px;
-    padding: 7px 14px;
-    font-family: 'Amiri', serif;
-    font-size: 16px;
-    cursor: pointer;
-    backdrop-filter: blur(8px);
-    transition: 0.25s;
-}
-
-.audio-btn:hover {
-    background: rgba(255, 215, 225, 0.16);
-}
-
 /* شريط التقدم */
 .progress {
     position: fixed;
@@ -79,7 +57,7 @@ canvas {
     height: 100%;
     width: 0%;
     background: linear-gradient(90deg, #9e1b32, #ff8fa3);
-    transition: width 0.55s ease;
+    transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* المحتوى */
@@ -107,7 +85,7 @@ canvas {
     margin-bottom: 18px;
     background: radial-gradient(circle, rgba(175, 25, 55, 0.35), rgba(175, 25, 55, 0.02) 70%);
     box-shadow: 0 0 45px rgba(155, 18, 45, 0.35);
-    animation: breathe 4.2s ease-in-out infinite;
+    animation: breathe 4.8s ease-in-out infinite;
 }
 
 @keyframes breathe {
@@ -129,7 +107,14 @@ canvas {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    transition: opacity 0.65s ease, transform 0.65s ease, filter 0.65s ease;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+    transition:
+        opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform, filter;
 }
 
 .quote-text {
@@ -147,27 +132,17 @@ canvas {
     color: #d69aa8;
 }
 
-.fade-out {
+.quote-box.is-leaving {
     opacity: 0;
-    transform: translateY(-14px);
-    filter: blur(4px);
+    transform: translateY(-16px) scale(0.985);
+    filter: blur(6px);
 }
 
-.fade-in {
-    animation: softReveal 0.95s ease forwards;
-}
-
-@keyframes softReveal {
-    from {
-        opacity: 0;
-        transform: translateY(16px);
-        filter: blur(4px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-        filter: blur(0);
-    }
+.quote-box.is-pre-enter {
+    transition: none;
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+    filter: blur(6px);
 }
 
 .hint {
@@ -178,7 +153,15 @@ canvas {
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 175, 195, 0.2);
-    animation: pulse 2.2s ease-in-out infinite;
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: pulse 2.4s ease-in-out infinite;
+}
+
+.hint.is-hidden {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    animation: none;
 }
 
 @keyframes pulse {
@@ -186,50 +169,35 @@ canvas {
     50% { opacity: 0.42; }
 }
 
-.actions {
-    display: none;
-    flex-direction: column;
-    gap: 13px;
-    margin-top: 28px;
-    width: 100%;
-    max-width: 300px;
-    animation: softReveal 0.9s ease forwards;
-}
-
-.btn {
-    border: 1px solid rgba(255, 165, 185, 0.35);
-    border-radius: 30px;
-    background: linear-gradient(135deg, #6d162c, #3b0b18);
-    color: #fff3f6;
-    padding: 13px 22px;
-    font-family: 'Amiri', serif;
-    font-size: 20px;
-    cursor: pointer;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-    transition: 0.25s;
-}
-
-.btn:hover {
-    transform: translateY(-3px);
-    background: linear-gradient(135deg, #8e1e3b, #541022);
-}
-
 .final-msg {
-    display: none;
     margin-top: 22px;
     font-family: 'Aref Ruqaa', serif;
     font-size: 26px;
     line-height: 1.8;
     color: #ffd6e0;
-    animation: softReveal 0.9s ease forwards;
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+    transition:
+        opacity 1s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 1s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+}
+
+.final-msg.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
 }
 
 .petals {
     position: fixed;
     pointer-events: none;
     font-size: 22px;
-    animation: petalFall 4.2s linear forwards;
+    animation: petalFall 4.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
     z-index: 10;
+    will-change: transform, opacity;
 }
 
 @keyframes petalFall {
@@ -244,10 +212,9 @@ canvas {
 }
 </style>
 </head>
-<body onclick="nextLine(event)">
+<body onclick="nextLine()">
 
 <audio id="duaMusic" src="./dua_music.mp3" loop preload="auto"></audio>
-<button class="audio-btn" id="audioBtn" type="button" onclick="toggleMusic(event)">🔇 تشغيل الموسيقى</button>
 
 <canvas id="dewCanvas"></canvas>
 
@@ -266,12 +233,7 @@ canvas {
 
     <div class="hint" id="hint">اضغطي في أي مكان 💌</div>
 
-    <div class="actions" id="actions">
-        <button class="btn" onclick="finishChoice(event, 'آمين ولكِ بالمثل ❤️')">آمين ولكِ بالمثل ❤️</button>
-        <button class="btn" onclick="finishChoice(event, 'ربنا يجمعنا في الخير 🌹')">ربنا يجمعنا في الخير 🌹</button>
-    </div>
-
-    <div class="final-msg" id="finalMsg"></div>
+    <div class="final-msg" id="finalMsg">آمين يا رب.. وسيبقى اسمكِ في دعائي دائمًا ❤️<br>من ثعلوبك 🦊</div>
 </main>
 
 <script>
@@ -287,9 +249,8 @@ function trackEvent(event, choice = "") {
     }).catch(err => console.log("Tracking error:", err));
 }
 
-/* التحكم بالموسيقى */
+/* تشغيل الموسيقى تلقائيًا عند أول ضغطة */
 const duaMusic = document.getElementById('duaMusic');
-const audioBtn = document.getElementById('audioBtn');
 let audioStarted = false;
 
 function startMusicOnce() {
@@ -297,22 +258,7 @@ function startMusicOnce() {
     duaMusic.volume = 0.45;
     duaMusic.play().then(() => {
         audioStarted = true;
-        audioBtn.textContent = "🔊 إيقاف الموسيقى";
     }).catch(() => {});
-}
-
-function toggleMusic(e) {
-    e.stopPropagation();
-    if (duaMusic.paused) {
-        duaMusic.volume = 0.45;
-        duaMusic.play().then(() => {
-            audioStarted = true;
-            audioBtn.textContent = "🔊 إيقاف الموسيقى";
-        }).catch(() => {});
-    } else {
-        duaMusic.pause();
-        audioBtn.textContent = "🔇 تشغيل الموسيقى";
-    }
 }
 
 /* مقاطع الدعاء المستوحاة من الفيديو */
@@ -328,9 +274,9 @@ const lines = [
 
 let idx = -1;
 let busy = false;
+let pulseBoost = 0;
 
-function nextLine(e) {
-    if (e.target.classList.contains('btn') || e.target.classList.contains('audio-btn')) return;
+function nextLine() {
     startMusicOnce();
     if (busy || idx >= lines.length - 1) return;
 
@@ -343,44 +289,43 @@ function nextLine(e) {
     const quoteSub = document.getElementById('quoteSub');
     const progressBar = document.getElementById('progressBar');
     const hint = document.getElementById('hint');
+    const finalMsg = document.getElementById('finalMsg');
 
     /* تسجيل رقم الضغطة في نفس الجدول مع تمييز dua_ */
     trackEvent(`dua_step_${idx + 1}_of_${lines.length}`, item.text);
     progressBar.style.width = `${((idx + 1) / lines.length) * 100}%`;
+    pulseBoost = 1;
 
-    quoteBox.classList.remove('fade-in');
-    quoteBox.classList.add('fade-out');
+    quoteBox.classList.add('is-leaving');
 
     setTimeout(() => {
         quoteText.textContent = item.text;
         quoteSub.textContent = item.sub;
 
-        quoteBox.classList.remove('fade-out');
-        void quoteBox.offsetWidth;
-        quoteBox.classList.add('fade-in');
+        quoteBox.classList.add('is-pre-enter');
+        quoteBox.classList.remove('is-leaving');
 
-        spawnPetals(idx === lines.length - 1 ? 18 : 5);
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                quoteBox.classList.remove('is-pre-enter');
+            });
+        });
+
+        spawnPetals(idx === lines.length - 1 ? 22 : 5);
 
         if (idx === lines.length - 1) {
-            hint.style.display = 'none';
-            document.getElementById('actions').style.display = 'flex';
+            hint.classList.add('is-hidden');
+            setTimeout(() => {
+                finalMsg.classList.add('is-visible');
+            }, 320);
         } else {
             hint.textContent = "اضغطي للسطر التالي 🌹";
         }
-        busy = false;
-    }, 450);
-}
 
-function finishChoice(e, choice) {
-    e.stopPropagation();
-    startMusicOnce();
-    trackEvent("dua_final_choice", choice);
-
-    document.getElementById('actions').style.display = 'none';
-    const finalMsg = document.getElementById('finalMsg');
-    finalMsg.innerHTML = "آمين يا رب.. وسيبقى اسمكِ في دعائي دائمًا ❤️<br>من ثعلوبك 🦊";
-    finalMsg.style.display = 'block';
-    spawnPetals(24);
+        setTimeout(() => {
+            busy = false;
+        }, 480);
+    }, 520);
 }
 
 function spawnPetals(count) {
@@ -390,43 +335,62 @@ function spawnPetals(count) {
         el.className = 'petals';
         el.textContent = icons[Math.floor(Math.random() * icons.length)];
         el.style.left = Math.random() * 100 + 'vw';
-        el.style.animationDuration = (3.4 + Math.random() * 2.2) + 's';
+        el.style.animationDuration = (3.8 + Math.random() * 2.2) + 's';
         el.style.animationDelay = (Math.random() * 0.9) + 's';
         document.body.appendChild(el);
-        setTimeout(() => el.remove(), 6500);
+        setTimeout(() => el.remove(), 7000);
     }
 }
 
-/* قطرات ندى ناعمة على الشاشة */
+/* قطرات ندى ووهج نبض ناعم على الشاشة */
 const canvas = document.getElementById('dewCanvas');
 const ctx = canvas.getContext('2d');
 let drops = [];
+let phase = 0;
 
 function initDew() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
     drops = Array.from({ length: 28 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
         r: 1.5 + Math.random() * 3,
-        speed: 0.35 + Math.random() * 0.85,
-        alpha: 0.15 + Math.random() * 0.45
+        speed: 0.32 + Math.random() * 0.72,
+        drift: (Math.random() - 0.5) * 0.25,
+        alpha: 0.15 + Math.random() * 0.42
     }));
 }
 window.addEventListener('resize', initDew);
 initDew();
 
 function renderDew() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    phase += 0.018;
+    pulseBoost += (0 - pulseBoost) * 0.03;
+
+    const glowRadius = Math.min(w, h) * (0.28 + Math.sin(phase) * 0.025 + pulseBoost * 0.08);
+    const glowGrad = ctx.createRadialGradient(w * 0.5, h * 0.36, 10, w * 0.5, h * 0.36, glowRadius);
+    glowGrad.addColorStop(0, `rgba(195, 35, 70, ${0.14 + pulseBoost * 0.14})`);
+    glowGrad.addColorStop(1, 'rgba(18, 9, 13, 0)');
+    ctx.fillStyle = glowGrad;
+    ctx.fillRect(0, 0, w, h);
+
     for (const d of drops) {
         d.y += d.speed;
-        if (d.y > canvas.height + 12) {
-            d.y = -12;
-            d.x = Math.random() * canvas.width;
+        d.x += Math.sin(phase + d.r) * d.drift;
+        if (d.y > h + 14) {
+            d.y = -14;
+            d.x = Math.random() * w;
         }
         const grad = ctx.createRadialGradient(d.x - d.r * 0.3, d.y - d.r * 0.3, 0.4, d.x, d.y, d.r * 1.4);
         grad.addColorStop(0, `rgba(255, 235, 240, ${d.alpha})`);
-        grad.addColorStop(1, `rgba(180, 40, 70, 0)`);
+        grad.addColorStop(1, 'rgba(180, 40, 70, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(d.x, d.y, d.r * 1.4, 0, Math.PI * 2);
