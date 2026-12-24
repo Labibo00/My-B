@@ -29,7 +29,6 @@ body {
     cursor: pointer;
 }
 
-/* طبقة قطرات الندى والوهج */
 canvas {
     position: fixed;
     inset: 0;
@@ -39,7 +38,6 @@ canvas {
     pointer-events: none;
 }
 
-/* شريط التقدم */
 .progress {
     position: fixed;
     top: 24px;
@@ -60,7 +58,6 @@ canvas {
     transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* المحتوى */
 .scene {
     position: relative;
     z-index: 2;
@@ -102,7 +99,7 @@ canvas {
 }
 
 .quote-box {
-    min-height: 165px;
+    min-height: 145px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -119,17 +116,11 @@ canvas {
 
 .quote-text {
     font-family: 'Aref Ruqaa', serif;
-    font-size: 37px;
+    font-size: 38px;
     line-height: 1.75;
     color: #fff3f6;
     text-shadow: 0 4px 24px rgba(0, 0, 0, 0.85), 0 0 22px rgba(190, 35, 70, 0.35);
     padding: 0 8px;
-}
-
-.quote-sub {
-    margin-top: 10px;
-    font-size: 17px;
-    color: #d69aa8;
 }
 
 .quote-box.is-leaving {
@@ -207,7 +198,7 @@ canvas {
 }
 
 @media (max-width: 500px) {
-    .quote-text { font-size: 29px; }
+    .quote-text { font-size: 30px; }
     .rose-halo { width: 100px; height: 100px; font-size: 52px; }
 }
 </style>
@@ -215,7 +206,6 @@ canvas {
 <body onclick="nextLine()">
 
 <audio id="duaMusic" src="./dua_music.mp3" loop preload="auto"></audio>
-
 <canvas id="dewCanvas"></canvas>
 
 <div class="progress">
@@ -228,7 +218,6 @@ canvas {
 
     <div class="quote-box" id="quoteBox">
         <div class="quote-text" id="quoteText">نبض قلب.. اضغطي لتقرئي ما لم يُقال</div>
-        <div class="quote-sub" id="quoteSub">كل ضغطة تفتح سطرًا من الدعاء</div>
     </div>
 
     <div class="hint" id="hint">اضغطي في أي مكان 💌</div>
@@ -237,7 +226,6 @@ canvas {
 </main>
 
 <script>
-/* نفس رابط Google Sheets الخاص بك */
 const TRACK_URL = "https://script.google.com/macros/s/AKfycbyh4v23zEgxSqhOW6HbdnDfo1GjDnyWY8_uu-peC_EljE-5A1SLhMcnHziBzIBZTySphw/exec";
 
 function trackEvent(event, choice = "") {
@@ -249,7 +237,6 @@ function trackEvent(event, choice = "") {
     }).catch(err => console.log("Tracking error:", err));
 }
 
-/* تشغيل الموسيقى تلقائيًا عند أول ضغطة */
 const duaMusic = document.getElementById('duaMusic');
 let audioStarted = false;
 
@@ -261,15 +248,14 @@ function startMusicOnce() {
     }).catch(() => {});
 }
 
-/* مقاطع الدعاء المستوحاة من الفيديو */
 const lines = [
-    { text: "أخبرتُ الله عنكِ..", sub: "من شدّة حبي لكِ" },
-    { text: "أخبرتُ الله عنكِ، وعن ما يحمله صدري لكِ.", sub: "سرّ لا يعرفه غيره" },
-    { text: "أوصيته فيكِ ألا يصيبكِ مكروه،", sub: "حفظكِ الله في كل خطوة" },
-    { text: "وأن تكون الدنيا كما تريدين.", sub: "راحة بال وفرح لا ينقطع" },
-    { text: "ودعوته أن يديمكِ لي عمرًا طويلًا،", sub: "يا أغلى ما في أيامي" },
-    { text: "ورجوته كما رزقني حبكِ..", sub: "نعمتكِ التي أحمد الله عليها" },
-    { text: "أن يرزقني قربكِ، ويجمعني بكِ في الدنيا والآخرة.", sub: "دعوة القلب الأخيرة" }
+    "أخبرتُ الله عنكِ..",
+    "أخبرتُ الله عنكِ، وعن ما يحمله صدري لكِ.",
+    "أوصيته فيكِ ألا يصيبكِ مكروه،",
+    "وأن تكون الدنيا كما تريدين.",
+    "ودعوته أن يديمكِ لي عمرًا طويلًا،",
+    "ورجوته كما رزقني حبكِ..",
+    "أن يرزقني قربكِ، ويجمعني بكِ في الدنيا والآخرة."
 ];
 
 let idx = -1;
@@ -283,24 +269,21 @@ function nextLine() {
     busy = true;
     idx++;
 
-    const item = lines[idx];
+    const text = lines[idx];
     const quoteBox = document.getElementById('quoteBox');
     const quoteText = document.getElementById('quoteText');
-    const quoteSub = document.getElementById('quoteSub');
     const progressBar = document.getElementById('progressBar');
     const hint = document.getElementById('hint');
     const finalMsg = document.getElementById('finalMsg');
 
-    /* تسجيل رقم الضغطة في نفس الجدول مع تمييز dua_ */
-    trackEvent(`dua_step_${idx + 1}_of_${lines.length}`, item.text);
+    trackEvent(`dua_step_${idx + 1}_of_${lines.length}`, text);
     progressBar.style.width = `${((idx + 1) / lines.length) * 100}%`;
     pulseBoost = 1;
 
     quoteBox.classList.add('is-leaving');
 
     setTimeout(() => {
-        quoteText.textContent = item.text;
-        quoteSub.textContent = item.sub;
+        quoteText.textContent = text;
 
         quoteBox.classList.add('is-pre-enter');
         quoteBox.classList.remove('is-leaving');
@@ -342,7 +325,6 @@ function spawnPetals(count) {
     }
 }
 
-/* قطرات ندى ووهج نبض ناعم على الشاشة */
 const canvas = document.getElementById('dewCanvas');
 const ctx = canvas.getContext('2d');
 let drops = [];
