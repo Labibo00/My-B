@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#12090d">
+<title>أخبرتُ الله عنك.. إلى براء 🌹</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 50% 25%, rgba(135, 22, 46, 0.35), transparent 55%),
+        radial-gradient(circle at bottom, #1b0c12, #090608 82%);
+    color: #fff;
+    font-family: 'Amiri', serif;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    user-select: none;
+    cursor: pointer;
+}
+
+/* طبقة قطرات الندى والوهج */
+canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* زر التحكم بالموسيقى */
+.audio-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 6;
+    background: rgba(255, 215, 225, 0.08);
+    color: #f7cad4;
+    border: 1px solid rgba(255, 175, 195, 0.25);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-family: 'Amiri', serif;
+    font-size: 16px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: 0.25s;
+}
+
+.audio-btn:hover {
+    background: rgba(255, 215, 225, 0.16);
+}
+
+/* شريط التقدم */
+.progress {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 170px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    overflow: hidden;
+    z-index: 5;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #9e1b32, #ff8fa3);
+    transition: width 0.55s ease;
+}
+
+/* المحتوى */
+.scene {
+    position: relative;
+    z-index: 2;
+    max-width: 680px;
+    width: 100%;
+    padding: 32px 24px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.rose-halo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 62px;
+    margin-bottom: 18px;
+    background: radial-gradient(circle, rgba(175, 25, 55, 0.35), rgba(175, 25, 55, 0.02) 70%);
+    box-shadow: 0 0 45px rgba(155, 18, 45, 0.35);
+    animation: breathe 4.2s ease-in-out infinite;
+}
+
+@keyframes breathe {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 12px rgba(200, 40, 75, 0.35)); }
+    50% { transform: scale(1.07); filter: drop-shadow(0 0 26px rgba(240, 90, 125, 0.6)); }
+}
+
+.dedication {
+    font-size: 18px;
+    color: #e8b4c0;
+    letter-spacing: 0.4px;
+    margin-bottom: 12px;
+    opacity: 0.9;
+}
+
+.quote-box {
+    min-height: 165px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.65s ease, transform 0.65s ease, filter 0.65s ease;
+}
+
+.quote-text {
+    font-family: 'Aref Ruqaa', serif;
+    font-size: 37px;
+    line-height: 1.75;
+    color: #fff3f6;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.85), 0 0 22px rgba(190, 35, 70, 0.35);
+    padding: 0 8px;
+}
+
+.quote-sub {
+    margin-top: 10px;
+    font-size: 17px;
+    color: #d69aa8;
+}
+
+.fade-out {
+    opacity: 0;
+    transform: translateY(-14px);
+    filter: blur(4px);
+}
+
+.fade-in {
+    animation: softReveal 0.95s ease forwards;
+}
+
+@keyframes softReveal {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+        filter: blur(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+.hint {
+    margin-top: 34px;
+    font-size: 18px;
+    color: #e8bec8;
+    padding: 8px 22px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 175, 195, 0.2);
+    animation: pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.92; }
+    50% { opacity: 0.42; }
+}
+
+.actions {
+    display: none;
+    flex-direction: column;
+    gap: 13px;
+    margin-top: 28px;
+    width: 100%;
+    max-width: 300px;
+    animation: softReveal 0.9s ease forwards;
+}
+
+.btn {
+    border: 1px solid rgba(255, 165, 185, 0.35);
+    border-radius: 30px;
+    background: linear-gradient(135deg, #6d162c, #3b0b18);
+    color: #fff3f6;
+    padding: 13px 22px;
+    font-family: 'Amiri', serif;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    transition: 0.25s;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(135deg, #8e1e3b, #541022);
+}
+
+.final-msg {
+    display: none;
+    margin-top: 22px;
+    font-family: 'Aref Ruqaa', serif;
+    font-size: 26px;
+    line-height: 1.8;
+    color: #ffd6e0;
+    animation: softReveal 0.9s ease forwards;
+}
+
+.petals {
+    position: fixed;
+    pointer-events: none;
+    font-size: 22px;
+    animation: petalFall 4.2s linear forwards;
+    z-index: 10;
+}
+
+@keyframes petalFall {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+    15% { opacity: 0.95; }
+    100% { transform: translateY(108vh) rotate(320deg); opacity: 0; }
+}
+
+@media (max-width: 500px) {
+    .quote-text { font-size: 29px; }
+    .rose-halo { width: 100px; height: 100px; font-size: 52px; }
+}
+</style>
+</head>
+<body onclick="nextLine(event)">
+
+<audio id="duaMusic" src="./dua_music.mp3" loop preload="auto"></audio>
+<button class="audio-btn" id="audioBtn" type="button" onclick="toggleMusic(event)">🔇 تشغيل الموسيقى</button>
+
+<canvas id="dewCanvas"></canvas>
+
+<div class="progress">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<main class="scene">
+    <div class="rose-halo" id="roseIcon">🌹</div>
+    <div class="dedication">إلى براء.. من قلبٍ يدعو لكِ في الخفاء</div>
+
+    <div class="quote-box" id="quoteBox">
+        <div class="quote-text" id="quoteText">نبض قلب.. اضغطي لتقرئي ما لم يُقال</div>
+        <div class="quote-sub" id="quoteSub">كل ضغطة تفتح سطرًا من الدعاء</div>
+    </div>
+
+    <div class="hint" id="hint">اضغطي في أي مكان 💌</div>
+
+    <div class="actions" id="actions">
+        <button class="btn" onclick="finishChoice(event, 'آمين ولكِ بالمثل ❤️')">آمين ولكِ بالمثل ❤️</button>
+        <button class="btn" onclick="finishChoice(event, 'ربنا يجمعنا في الخير 🌹')">ربنا يجمعنا في الخير 🌹</button>
+    </div>
+
+    <div class="final-msg" id="finalMsg"></div>
+</main>
+
+<script>
+/* نفس رابط Google Sheets الخاص بك */
+const TRACK_URL = "https://script.google.com/macros/s/AKfycbyh4v23zEgxSqhOW6HbdnDfo1GjDnyWY8_uu-peC_EljE-5A1SLhMcnHziBzIBZTySphw/exec";
+
+function trackEvent(event, choice = "") {
+    fetch(TRACK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ event: event, choice: choice })
+    }).catch(err => console.log("Tracking error:", err));
+}
+
+/* التحكم بالموسيقى */
+const duaMusic = document.getElementById('duaMusic');
+const audioBtn = document.getElementById('audioBtn');
+let audioStarted = false;
+
+function startMusicOnce() {
+    if (audioStarted) return;
+    duaMusic.volume = 0.45;
+    duaMusic.play().then(() => {
+        audioStarted = true;
+        audioBtn.textContent = "🔊 إيقاف الموسيقى";
+    }).catch(() => {});
+}
+
+function toggleMusic(e) {
+    e.stopPropagation();
+    if (duaMusic.paused) {
+        duaMusic.volume = 0.45;
+        duaMusic.play().then(() => {
+            audioStarted = true;
+            audioBtn.textContent = "🔊 إيقاف الموسيقى";
+        }).catch(() => {});
+    } else {
+        duaMusic.pause();
+        audioBtn.textContent = "🔇 تشغيل الموسيقى";
+    }
+}
+
+/* مقاطع الدعاء المستوحاة من الفيديو */
+const lines = [
+    { text: "أخبرتُ الله عنكِ..", sub: "من شدّة حبي لكِ" },
+    { text: "أخبرتُ الله عنكِ، وعن ما يحمله صدري لكِ.", sub: "سرّ لا يعرفه غيره" },
+    { text: "أوصيته فيكِ ألا يصيبكِ مكروه،", sub: "حفظكِ الله في كل خطوة" },
+    { text: "وأن تكون الدنيا كما تريدين.", sub: "راحة بال وفرح لا ينقطع" },
+    { text: "ودعوته أن يديمكِ لي عمرًا طويلًا،", sub: "يا أغلى ما في أيامي" },
+    { text: "ورجوته كما رزقني حبكِ..", sub: "نعمتكِ التي أحمد الله عليها" },
+    { text: "أن يرزقني قربكِ، ويجمعني بكِ في الدنيا والآخرة.", sub: "دعوة القلب الأخيرة" }
+];
+
+let idx = -1;
+let busy = false;
+
+function nextLine(e) {
+    if (e.target.classList.contains('btn') || e.target.classList.contains('audio-btn')) return;
+    startMusicOnce();
+    if (busy || idx >= lines.length - 1) return;
+
+    busy = true;
+    idx++;
+
+    const item = lines[idx];
+    const quoteBox = document.getElementById('quoteBox');
+    const quoteText = document.getElementById('quoteText');
+    const quoteSub = document.getElementById('quoteSub');
+    const progressBar = document.getElementById('progressBar');
+    const hint = document.getElementById('hint');
+
+    /* تسجيل رقم الضغطة في نفس الجدول مع تمييز dua_ */
+    trackEvent(`dua_step_${idx + 1}_of_${lines.length}`, item.text);
+    progressBar.style.width = `${((idx + 1) / lines.length) * 100}%`;
+
+    quoteBox.classList.remove('fade-in');
+    quoteBox.classList.add('fade-out');
+
+    setTimeout(() => {
+        quoteText.textContent = item.text;
+        quoteSub.textContent = item.sub;
+
+        quoteBox.classList.remove('fade-out');
+        void quoteBox.offsetWidth;
+        quoteBox.classList.add('fade-in');
+
+        spawnPetals(idx === lines.length - 1 ? 18 : 5);
+
+        if (idx === lines.length - 1) {
+            hint.style.display = 'none';
+            document.getElementById('actions').style.display = 'flex';
+        } else {
+            hint.textContent = "اضغطي للسطر التالي 🌹";
+        }
+        busy = false;
+    }, 450);
+}
+
+function finishChoice(e, choice) {
+    e.stopPropagation();
+    startMusicOnce();
+    trackEvent("dua_final_choice", choice);
+
+    document.getElementById('actions').style.display = 'none';
+    const finalMsg = document.getElementById('finalMsg');
+    finalMsg.innerHTML = "آمين يا رب.. وسيبقى اسمكِ في دعائي دائمًا ❤️<br>من ثعلوبك 🦊";
+    finalMsg.style.display = 'block';
+    spawnPetals(24);
+}
+
+function spawnPetals(count) {
+    const icons = ['🌹', '🥀', '❤️', '✨'];
+    for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'petals';
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.animationDuration = (3.4 + Math.random() * 2.2) + 's';
+        el.style.animationDelay = (Math.random() * 0.9) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 6500);
+    }
+}
+
+/* قطرات ندى ناعمة على الشاشة */
+const canvas = document.getElementById('dewCanvas');
+const ctx = canvas.getContext('2d');
+let drops = [];
+
+function initDew() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    drops = Array.from({ length: 28 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.5 + Math.random() * 3,
+        speed: 0.35 + Math.random() * 0.85,
+        alpha: 0.15 + Math.random() * 0.45
+    }));
+}
+window.addEventListener('resize', initDew);
+initDew();
+
+function renderDew() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const d of drops) {
+        d.y += d.speed;
+        if (d.y > canvas.height + 12) {
+            d.y = -12;
+            d.x = Math.random() * canvas.width;
+        }
+        const grad = ctx.createRadialGradient(d.x - d.r * 0.3, d.y - d.r * 0.3, 0.4, d.x, d.y, d.r * 1.4);
+        grad.addColorStop(0, `rgba(255, 235, 240, ${d.alpha})`);
+        grad.addColorStop(1, `rgba(180, 40, 70, 0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    requestAnimationFrame(renderDew);
+}
+renderDew();
+</script>
+</body>
+</html>
