@@ -94,12 +94,12 @@ canvas {
     font-size: 18px;
     color: #e8b4c0;
     letter-spacing: 0.4px;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
     opacity: 0.9;
 }
 
 .quote-box {
-    min-height: 145px;
+    min-height: 155px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -136,34 +136,10 @@ canvas {
     filter: blur(6px);
 }
 
-.hint {
-    margin-top: 34px;
-    font-size: 18px;
-    color: #e8bec8;
-    padding: 8px 22px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 175, 195, 0.2);
-    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    animation: pulse 2.4s ease-in-out infinite;
-}
-
-.hint.is-hidden {
-    opacity: 0;
-    transform: translateY(8px);
-    pointer-events: none;
-    animation: none;
-}
-
-@keyframes pulse {
-    0%, 100% { opacity: 0.92; }
-    50% { opacity: 0.42; }
-}
-
 .final-msg {
-    margin-top: 22px;
+    margin-top: 14px;
     font-family: 'Aref Ruqaa', serif;
-    font-size: 26px;
+    font-size: 25px;
     line-height: 1.8;
     color: #ffd6e0;
     opacity: 0;
@@ -180,6 +156,86 @@ canvas {
     opacity: 1;
     transform: translateY(0);
     filter: blur(0);
+}
+
+/* مساحة كتابة الدعاء في النهاية */
+.dua-form {
+    width: 100%;
+    max-width: 440px;
+    margin-top: 22px;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    cursor: default;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dua-form.is-visible {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.dua-input {
+    width: 100%;
+    min-height: 105px;
+    resize: none;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 175, 195, 0.28);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff5f8;
+    padding: 14px 16px;
+    font-family: 'Amiri', serif;
+    font-size: 19px;
+    line-height: 1.7;
+    outline: none;
+    user-select: text;
+    backdrop-filter: blur(8px);
+    transition: border-color 0.25s, background 0.25s;
+}
+
+.dua-input::placeholder {
+    color: rgba(245, 200, 212, 0.55);
+}
+
+.dua-input:focus {
+    border-color: rgba(255, 143, 163, 0.7);
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.send-btn {
+    align-self: center;
+    min-width: 165px;
+    border: 1px solid rgba(255, 165, 185, 0.35);
+    border-radius: 30px;
+    background: linear-gradient(135deg, #7d1833, #420c1b);
+    color: #fff3f6;
+    padding: 11px 26px;
+    font-family: 'Amiri', serif;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    transition: transform 0.25s, opacity 0.25s, background 0.25s;
+}
+
+.send-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #9a2040, #571124);
+}
+
+.send-btn:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+.sent-note {
+    display: none;
+    margin-top: 12px;
+    font-family: 'Aref Ruqaa', serif;
+    font-size: 23px;
+    color: #ffd6e0;
 }
 
 .petals {
@@ -203,7 +259,7 @@ canvas {
 }
 </style>
 </head>
-<body onclick="nextLine()">
+<body onclick="nextLine(event)">
 
 <audio id="duaMusic" src="./dua_music.mp3" loop preload="auto"></audio>
 <canvas id="dewCanvas"></canvas>
@@ -217,12 +273,16 @@ canvas {
     <div class="dedication">إلى براء.. من قلبٍ يدعو لكِ في الخفاء</div>
 
     <div class="quote-box" id="quoteBox">
-        <div class="quote-text" id="quoteText">نبض قلب.. اضغطي لتقرئي ما لم يُقال</div>
+        <div class="quote-text" id="quoteText"></div>
     </div>
 
-    <div class="hint" id="hint">اضغطي في أي مكان 💌</div>
-
     <div class="final-msg" id="finalMsg">آمين يا رب.. وسيبقى اسمكِ في دعائي دائمًا ❤️<br>من ثعلوبك 🦊</div>
+
+    <form class="dua-form" id="duaForm" onclick="event.stopPropagation()" onsubmit="sendDua(event)">
+        <textarea class="dua-input" id="duaInput" placeholder="اكتبي لي دعاءً من قلبكِ..." required></textarea>
+        <button class="send-btn" id="sendBtn" type="submit">إرسال الدعاء 🤍</button>
+        <div class="sent-note" id="sentNote">وصل دعاؤكِ إلى قلبي.. جزاكِ الله خيرًا 🌹</div>
+    </form>
 </main>
 
 <script>
@@ -262,7 +322,8 @@ let idx = -1;
 let busy = false;
 let pulseBoost = 0;
 
-function nextLine() {
+function nextLine(e) {
+    if (e && e.target && e.target.closest('#duaForm')) return;
     startMusicOnce();
     if (busy || idx >= lines.length - 1) return;
 
@@ -273,8 +334,8 @@ function nextLine() {
     const quoteBox = document.getElementById('quoteBox');
     const quoteText = document.getElementById('quoteText');
     const progressBar = document.getElementById('progressBar');
-    const hint = document.getElementById('hint');
     const finalMsg = document.getElementById('finalMsg');
+    const duaForm = document.getElementById('duaForm');
 
     trackEvent(`dua_step_${idx + 1}_of_${lines.length}`, text);
     progressBar.style.width = `${((idx + 1) / lines.length) * 100}%`;
@@ -297,18 +358,33 @@ function nextLine() {
         spawnPetals(idx === lines.length - 1 ? 22 : 5);
 
         if (idx === lines.length - 1) {
-            hint.classList.add('is-hidden');
             setTimeout(() => {
                 finalMsg.classList.add('is-visible');
-            }, 320);
-        } else {
-            hint.textContent = "اضغطي للسطر التالي 🌹";
+                duaForm.classList.add('is-visible');
+            }, 340);
         }
 
         setTimeout(() => {
             busy = false;
         }, 480);
-    }, 520);
+    }, idx === 0 ? 120 : 520);
+}
+
+function sendDua(e) {
+    e.preventDefault();
+    const input = document.getElementById('duaInput');
+    const btn = document.getElementById('sendBtn');
+    const sentNote = document.getElementById('sentNote');
+    const duaText = input.value.trim();
+    if (!duaText) return;
+
+    trackEvent("dua_prayer", duaText);
+
+    input.disabled = true;
+    btn.disabled = true;
+    btn.textContent = "تم الإرسال ✓";
+    sentNote.style.display = "block";
+    spawnPetals(16);
 }
 
 function spawnPetals(count) {
